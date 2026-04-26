@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MmX_A - Dashboard</title>
+    
+    <link rel="icon" type="image/png" href="fav.png">
+    
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/ekmas/cs16.css@main/css/cs16.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #2b3020;
+            --bg-dots: #3d4530;
+            --text-main: #96a668;
+            --text-dim: #5c6941;
+            --btn-text: #d8dcd0;
+            --highlight: #4c5837;
+            --border: #5c6941;
+            --list-bg: rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-steam { --bg-color: #38413f; --bg-dots: #4a5452; --text-main: #afb5ae; --text-dim: #6b7774; --btn-text: #e1e6e0; --highlight: #4e5856; --border: #4e5856; --list-bg: rgba(0, 0, 0, 0.2); }
+        .theme-blue { --bg-color: #1b2838; --bg-dots: #2a475e; --text-main: #66c0f4; --text-dim: #6b829e; --btn-text: #c7d5e0; --highlight: #2a475e; --border: #3e4b5b; --list-bg: rgba(0, 0, 0, 0.4); }
+        .theme-dark { --bg-color: #121212; --bg-dots: #1f1f1f; --text-main: #aaaaaa; --text-dim: #666666; --btn-text: #ffffff; --highlight: #333333; --border: #333333; --list-bg: rgba(255, 255, 255, 0.05); }
+
+        * { cursor: none !important; user-select: none !important; -webkit-user-drag: none; }
+        input[type="range"], input[type="range"]::-webkit-slider-thumb, input[type="range"]:active, body:active * { cursor: none !important; }
+
+        #customCursor { position: fixed; top: 0; left: 0; margin: 0; padding: 0; border: none; background: transparent; pointer-events: none; z-index: 999999; transform-origin: top left; display: none; image-rendering: pixelated; }
+
+        body { background-color: var(--bg-color); background-image: radial-gradient(circle, var(--bg-dots) 1px, transparent 1px); background-size: 20px 20px; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Pixelify Sans', sans-serif; -webkit-font-smoothing: none; overflow: hidden; transition: background-color 0.3s; }
+
+        .main-menu { width: 360px; padding: 20px; transition: transform 0.3s ease; max-height: 95vh; overflow-y: auto; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+        .res-640 { transform: scale(1.5); }
+        .res-800 { transform: scale(1.3); }
+        .res-1024 { transform: scale(1.1); }
+        .res-1152 { transform: scale(0.95); }
+        .res-1280 { transform: scale(0.85); }
+
+        .header-container { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid var(--border); margin-bottom: 20px; padding-bottom: 10px; }
+        .title { color: var(--text-main); font-size: 32px; text-shadow: 2px 2px #000; text-transform: uppercase; font-weight: 700; margin: 0; line-height: 0.9; }
+        .steelseries-logo { fill: var(--text-dim); width: 28px; height: 28px; }
+
+        a.cs-btn, button.cs-btn { display: flex; align-items: center; justify-content: flex-start; text-decoration: none; padding: 0 12px; height: 32px; margin-bottom: 8px; color: var(--btn-text); font-family: 'Pixelify Sans', sans-serif; font-size: 14px; font-weight: 500; box-sizing: border-box; }
+        .btn-icon { width: 16px; height: 16px; margin-right: 8px; image-rendering: pixelated; flex-shrink: 0; }
+        .steam-group { display: flex; flex-wrap: nowrap; gap: 5px; margin-bottom: 8px; width: 100%; }
+        .steam-group a.cs-btn { margin-bottom: 0; }
+        .steam-link { flex-grow: 1; white-space: nowrap; overflow: hidden; }
+        .trade-link { flex-shrink: 0; width: 70px; padding: 0 !important; justify-content: center !important; }
+
+        .wallet-label { color: var(--text-main); font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; font-weight: 600; letter-spacing: 1px; }
+        .wallet-icon { width: 14px; height: 14px; margin-right: 6px; image-rendering: pixelated; }
+        .cs-input { width: 100%; text-align: center; color: var(--btn-text); font-family: 'Pixelify Sans', sans-serif; font-size: 15px; box-sizing: border-box; user-select: text !important; }
+
+        .pc-specs-dropdown { margin-bottom: 10px; background: rgba(0,0,0,0.1); }
+        .pc-specs-dropdown summary { color: var(--text-main); font-weight: 600; padding: 8px 10px; font-size: 13px; letter-spacing: 1px; outline: none; user-select: none; }
+        .pc-specs-dropdown summary::-webkit-details-marker { display: none; }
+        .pc-specs-list { font-size: 11px; color: var(--btn-text); list-style: none; padding: 0 10px 10px 10px; margin: 0; line-height: 1.5; font-family: 'Tahoma', sans-serif; -webkit-font-smoothing: auto; }
+        .pc-specs-list li { border-bottom: 1px dashed var(--border); padding: 3px 0; display: flex; justify-content: space-between; }
+        .pc-specs-list li span:first-child { color: var(--text-dim); font-weight: bold; margin-right: 10px; }
+
+        .address-corner { position: absolute; bottom: 15px; left: 15px; color: var(--text-dim); font-size: 13px; text-transform: uppercase; display: flex; align-items: center; font-weight: 600; letter-spacing: 1px; }
+        
+        /* --- ИСПРАВЛЕНИЕ КЛИКБОКСОВ --- */
+        
+        /* Кнопка шестеренки */
+        .settings-trigger { 
+            position: absolute; top: 20px; right: 20px; z-index: 100; 
+        }
+        .settings-trigger button { 
+            width: 44px !important; 
+            height: 44px !important; 
+            padding: 0 !important; 
+            margin: 0 !important;
+            font-size: 24px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+        }
+
+        /* Кнопка крестика */
+        .cs-dialog .heading .close {
+            position: relative;
+        }
+        .cs-dialog .heading .close::after {
+            content: '';
+            position: absolute;
+            /* Расширяем невидимую зону клика на 15px во все стороны */
+            top: -15px; left: -15px; right: -15px; bottom: -15px;
+        }
+
+        .cs-dialog { font-family: 'Tahoma', sans-serif; width: 550px; -webkit-font-smoothing: auto; }
+        .cs-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+        
+        #toast { visibility: hidden; min-width: 200px; background-color: var(--highlight); color: var(--btn-text); text-align: center; padding: 10px; position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 1000; opacity: 0; transition: 0.3s; border: 2px solid var(--text-main); font-family: 'Pixelify Sans', sans-serif; font-size: 16px; }
+        #toast.show { visibility: visible; opacity: 1; }
+
+        .device-info { font-size: 12px; color: var(--btn-text); margin-bottom: 15px; background: var(--list-bg); padding: 8px; border: 1px inset var(--border); line-height: 1.5;}
+        .device-info strong { color: var(--text-main); }
+        
+        .binds-container { height: 210px; overflow-y: auto; border: 2px inset var(--border); background-color: var(--list-bg); font-size: 12px; }
+        .bind-row { display: flex; border-bottom: 1px solid transparent; padding: 2px 5px; }
+        .bind-row:hover { background-color: var(--highlight); }
+        .bind-row.header { font-weight: bold; color: var(--text-main); border-bottom: 1px solid var(--border); background-color: transparent; position: sticky; top: 0; background: var(--bg-color); z-index: 2; }
+        .col-action { flex: 2; padding-right: 10px; }
+        .col-key { flex: 1; border-left: 1px solid var(--border); padding-left: 10px; }
+
+        .cs-visualizer { display: flex; gap: 2px; width: 140px; height: 12px; background: #22251a; padding: 2px; border: 1px inset var(--border); margin-bottom: 10px; }
+        .cs-visualizer .v-bar { flex: 1; background: #353b26; }
+        .cs-visualizer .v-bar.active-g { background: #6cc116; box-shadow: 0 0 2px #6cc116; }
+        .cs-visualizer .v-bar.active-y { background: #d6ca11; box-shadow: 0 0 2px #d6ca11; }
+        .cs-visualizer .v-bar.active-r { background: #d62411; box-shadow: 0 0 2px #d62411; }
+    </style>
+</head>
+<body class="theme-blue">
+
+    <img id="customCursor" src="Normal Select.cur" popover="manual">
+
+    <div id="toast">Скопировано в буфер!</div>
+
+    <div class="address-corner">
+        <svg viewBox="0 0 1600 800" xmlns="http://www.w3.org/2000/svg" style="width: 20px; height: 10px; margin-right: 8px; outline: 1px solid #111;">
+            <rect width="1600" height="800" style="fill:#50a5e1"/>
+            <rect y="400" width="1600" height="400" style="fill:#FFC800"/>
+        </svg>
+        Made in Ukraine
+    </div>
+
+    <div class="settings-trigger">
+        <button class="cs-btn" onclick="openSettings()">⚙</button>
+    </div>
+
+    <dialog class="cs-dialog" id="optionsDialog">
+        <form method="dialog" id="optionsForm">
+            <div class="heading">
+                <div class="wrapper">
+                    <img src="Steam.png" style="width: 14px; height: 14px; margin-right: 6px; image-rendering: pixelated;">
+                    <p class="text">Options</p>
+                </div>
+                <button class="cs-btn close" type="button" onclick="closeDialog()"></button>
+            </div>
+            
+            <div class="content" style="padding: 10px;">
+                <div class="cs-tabs">
+                    <input class="radiotab" name="tabs" tabindex="1" type="radio" id="tabkeyboard">
+                    <label class="label" for="tabkeyboard">Keyboard</label>
+                    <div class="panel" tabindex="1">
+                        <div class="device-info">
+                            <strong>Keyboard:</strong> AULA F75<br>
+                            <strong>Backup:</strong> HATOR Rockfall 2 TKL Optica White
+                        </div>
+                        <div class="binds-container">
+                            <div class="bind-row header">
+                                <div class="col-action">Action</div>
+                                <div class="col-key">Key/Button</div>
+                            </div>
+                            <div class="bind-row"><div class="col-action">Move forward</div><div class="col-key">W</div></div>
+                            <div class="bind-row"><div class="col-action">Move back</div><div class="col-key">S</div></div>
+                            <div class="bind-row"><div class="col-action">Move left</div><div class="col-key">A</div></div>
+                            <div class="bind-row"><div class="col-action">Move right</div><div class="col-key">D</div></div>
+                            <div class="bind-row"><div class="col-action">Walk / Sprint</div><div class="col-key">SHIFT</div></div>
+                            <div class="bind-row"><div class="col-action">Duck</div><div class="col-key">CTRL</div></div>
+                            <div class="bind-row"><div class="col-action">Jump</div><div class="col-key">SPACE</div></div>
+                            <div class="bind-row"><div class="col-action">Fire</div><div class="col-key">MOUSE1</div></div>
+                            <div class="bind-row"><div class="col-action">Reload weapon</div><div class="col-key">R</div></div>
+                            <div class="bind-row"><div class="col-action">Drop weapon</div><div class="col-key">G</div></div>
+                            <div class="bind-row"><div class="col-action">Inspect Weapon</div><div class="col-key">H</div></div>
+                            <div class="bind-row"><div class="col-action">Previous weapon</div><div class="col-key">Q</div></div>
+                            <div class="bind-row"><div class="col-action">Display multiplayer scores</div><div class="col-key">TAB</div></div>
+                            <div class="bind-row"><div class="col-action">Toggle console</div><div class="col-key">` / Ё</div></div>
+                            <div class="bind-row"><div class="col-action">Ping Player</div><div class="col-key">MOUSE3</div></div>
+                            <div class="bind-row"><div class="col-action">Run Jumpthrow (Custom)</div><div class="col-key">ALT</div></div>
+                            <div class="bind-row"><div class="col-action">Noclip</div><div class="col-key">MOUSE4</div></div>
+                        </div>
+                    </div>
+
+                    <input class="radiotab" name="tabs" tabindex="1" type="radio" id="tabmouse">
+                    <label class="label" for="tabmouse">Mouse</label>
+                    <div class="panel" tabindex="1">
+                        <div class="device-info">
+                            <strong>Mouse:</strong> Logitech G PRO 2 Lightspeed White<br>
+                            <strong>Mousepad:</strong> SteelSeries QcK Heavy Large
+                        </div>
+                        <div class="cs-slider" style="margin-top: 25px;">
+                            <div class="value"><p>Small</p><p>Large</p></div>
+                            <div class="ruler"></div>
+                            <input id="cursorSizeSlider" type="range" min="15" max="60" value="24">
+                            <label for="cursorSizeSlider" style="font-family: Tahoma; font-size: 12px; margin-top: 10px;">Cursor Size</label>
+                        </div>
+                    </div>
+
+                    <input class="radiotab" name="tabs" tabindex="1" type="radio" id="tabaudio">
+                    <label class="label" for="tabaudio">Audio</label>
+                    <div class="panel" tabindex="1">
+                        <div class="device-info">
+                            <strong>Headphones Collection:</strong><br>
+                            - Sony WH-XB910N<br>
+                            - Moondrop Chu 2<br>
+                            - HyperX Cloud Alpha Blackout<br>
+                            - SteelSeries Arctis 3 White (стали уже Yellow)
+                        </div>
+                        <div class="cs-slider" style="margin-top: 15px;">
+                            <div class="value"><p>Low</p><p>High</p></div>
+                            <div class="ruler"></div>
+                            <input id="volumeSlider" type="range" min="0" max="100" value="70">
+                            <label style="font-family: Tahoma; font-size: 12px; margin-top: 10px;">Master Volume *</label>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <div class="cs-visualizer" id="audioVisualizer">
+                                <div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div><div class="v-bar"></div>
+                            </div>
+                            <button type="button" class="cs-btn" id="soundTestBtn" onclick="toggleSoundTest()">Start Sound Test</button>
+                            <audio id="testAudio" loop></audio>
+                        </div>
+                        <p style="font-size: 9px; color: var(--text-dim); margin-top: 10px;">* Uses Miles Sound System.<br>Copyright © 1991-2001 by RAD Game Tools, Inc.</p>
+                    </div>
+
+                    <input class="radiotab" name="tabs" tabindex="1" type="radio" id="tabvideo" checked="checked">
+                    <label class="label" for="tabvideo">Video</label>
+                    <div class="panel" tabindex="1">
+                        <div class="device-info">
+                            <strong>Monitors:</strong><br>
+                            - MSI MAG 255XF<br>
+                            - AOC G2460PF (thanks ceh9)
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <label style="font-weight: bold;">Resolution (Interface Scale)</label>
+                            <select class="cs-select" id="resSelect" style="width:100%; margin-bottom:15px; font-family: Tahoma;">
+                                <option value="res-640">640 x 480</option>
+                                <option value="res-800">800 x 600</option>
+                                <option value="res-1024">1024 x 768</option>
+                                <option value="res-1152">1152 x 864</option>
+                                <option value="res-1280">1280 x 960</option>
+                            </select>
+                            <label style="font-weight: bold;">Color Scheme</label>
+                            <select class="cs-select" id="themeSelect" style="width:100%; margin-bottom:10px; font-family: Tahoma;">
+                                <option value="theme-default">Classic Green</option>
+                                <option value="theme-steam">Steam 2003</option>
+                                <option value="theme-blue">Blue Edition</option>
+                                <option value="theme-dark">Dark Mode</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <menu class="footer-btns">
+                <button type="button" class="cs-btn" onclick="applyAndClose()">OK</button>
+                <button type="button" class="cs-btn" onclick="closeDialog()">Cancel</button>
+                <button type="button" class="cs-btn" onclick="applySettings()">Apply</button>
+            </menu>
+        </form>
+    </dialog>
+
+    <div class="main-menu res-1024" id="mainMenu">
+        <div class="header-container">
+            <div class="title">MmX_A</div>
+            <svg class="steelseries-logo" viewBox="0 0 24 24"><path d="M14.08008 0c-1.00234 0 -1.8125 0.80893 -1.8125 1.8086v2.57226c-4.01871 0.7444 -7.19505 3.9119 -7.93946 7.91992H1.8125c-1.001 0 -1.8125 0.80698 -1.8125 1.80664 0 0.99833 0.8115 1.8086 1.8125 1.8086h2.51563C5.18077 20.5094 9.22875 24 14.08008 24 19.54884 24 24 19.56148 24 14.10742c0 -4.83662 -3.50067 -8.87524 -8.10742 -9.72656V1.80859C15.89258 0.80893 15.08108 0 14.08008 0ZM4.69336 3.17578c-1.00368 0 -1.8164 0.80955 -1.8164 1.81055 0 0.99966 0.81272 1.8125 1.8164 1.8125 1.001 0 1.8164 -0.81284 1.8164 -1.8125 0 -1.001 -0.8154 -1.81055 -1.8164 -1.81055zm9.38672 4.65625c3.46809 0 6.29297 2.81398 6.29297 6.2754 0 3.46006 -2.82488 6.27734 -6.29297 6.27734 -3.46943 0 -6.29297 -2.81728 -6.29297 -6.27735 0 -3.4614 2.82354 -6.27539 6.29297 -6.27539zm-0.01758 2.4043c-2.14634 0 -3.89258 1.73986 -3.89258 3.88086S11.91616 18 14.0625 18c2.14634 0 3.89258 -1.74182 3.89258 -3.88281 0 -2.141 -1.74624 -3.88086 -3.89258 -3.88086zm0 2.7168c0.6455 0 1.16797 0.51989 1.16797 1.16406 0 0.64283 -0.52246 1.16797 -1.16797 1.16797 -0.64417 0 -1.16992 -0.52514 -1.16992 -1.16797 0 -0.64417 0.52575 -1.16407 1.16992 -1.16407z"></path></svg>
+        </div>
+        
+        <div class="link-wrapper">
+            <a href="https://t.me/Bogodelnya_MmXa" target="_blank" class="cs-btn"><img src="tg.png" class="btn-icon">Telegram Channel</a>
+            <a href="https://t.me/MmX_A" target="_blank" class="cs-btn"><img src="tg.png" class="btn-icon">Personal Telegram</a>
+            <div class="steam-group">
+                <a href="https://steamcommunity.com/profiles/76561198839889436" target="_blank" class="cs-btn steam-link"><img src="Steam.png" class="btn-icon">Steam Account</a>
+                <a href="https://steamcommunity.com/tradeoffer/new/?partner=879623708&token=GtBTd6b0" target="_blank" class="cs-btn trade-link">Trade</a>
+            </div>
+            <a href="https://settings.gg/markeloff2010/cs2" target="_blank" class="cs-btn"><img src="cross.png" class="btn-icon">CS2 Settings</a>
+            <a href="https://www.reddit.com/user/MmX_A_/" target="_blank" class="cs-btn"><img src="reddit.png" class="btn-icon">Reddit</a>
+            <a href="https://x.com/MmX_A_" target="_blank" class="cs-btn"><img src="twitter.png" class="btn-icon">Twitter</a>
+            <a href="https://www.twitch.tv/mmx_a_" target="_blank" class="cs-btn"><img src="twitch.png" class="btn-icon">Twitch</a>
+        </div>
+
+        <details class="cs-fieldset pc-specs-dropdown">
+            <summary>[+] PC Specifications</summary>
+            <ul class="pc-specs-list">
+                <li><span>MB</span> <span>BIOSTAR Group B560MX-E PRO</span></li>
+                <li><span>CPU</span> <span>Intel Core i5-11400F</span></li>
+                <li><span>GPU</span> <span>ASUS TUF RTX 3060 Ti V2 OC</span></li>
+                <li><span>RAM</span> <span>32GB G.Skill Aegis DDR4 2933</span></li>
+                <li><span>Storage</span> <span>Samsung 990 PRO 1TB / SNV2S500G</span></li>
+                <li><span>Cooling</span> <span>Xilence LQ360G ARGB</span></li>
+                <li><span>OS</span> <span>Windows 11</span></li>
+            </ul>
+        </details>
+
+        <details class="cs-fieldset pc-specs-dropdown">
+            <summary>[+] Places of Employment</summary>
+            <ul class="pc-specs-list">
+                <li><span>ceh9tv</span> <span style="flex: 0 0 85px; text-align: left;">2021 - 2023</span></li>
+                <li><span>Повозка Leniniw</span> <span style="flex: 0 0 85px; text-align: left;">2023 - Today</span></li>
+            </ul>
+        </details>
+
+        <div class="wallets">
+            <div class="wallet-item">
+                <span class="wallet-label"><img src="mono.png" class="wallet-icon"> Monobank</span>
+                <input class="cs-input" type="text" value="4441 1110 3015 6107" readonly onclick="copyToClipboard(this)">
+            </div>
+            <div class="wallet-item">
+                <span class="wallet-label"><img src="trc.png" class="wallet-icon"> TRC20 (USDT)</span>
+                <input class="cs-input" type="text" value="TVp7qqDLoZu1mk2S1pUD6NFe27eb6UhEnH" readonly onclick="copyToClipboard(this)">
+            </div>
+        </div>
+
+        <button class="cs-btn" style="width: 100%; justify-content: center; margin-top:15px;" onclick="window.close()">Quit Game</button>
+        <div style="margin-top: 15px; font-size: 10px; color: var(--text-dim); text-align: right; font-family: 'Tahoma', sans-serif;">v1.6 build 2026</div>
+    </div>
+
+    <script>
+        const cursorImg = document.getElementById('customCursor');
+        let cursorActive = false;
+        
+        document.addEventListener('mousemove', (e) => {
+            if (!cursorActive) { cursorImg.style.display = 'block'; cursorActive = true; }
+            cursorImg.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        });
+
+        function setCursorState(state) {
+            if (state === 'link') cursorImg.src = 'Link Select.cur';
+            else if (state === 'text') cursorImg.src = 'Text Select.cur';
+            else cursorImg.src = 'Normal Select.cur';
+        }
+
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('a, button, summary, .cs-btn, .radiotab, select, input[type="range"], .close')) setCursorState('link');
+            else if (e.target.closest('input[type="text"]')) setCursorState('text');
+            else setCursorState('normal');
+        });
+
+        let savedRes = localStorage.getItem('cs_res') || 'res-1024';
+        let savedTheme = localStorage.getItem('cs_theme') || 'theme-blue';
+        let savedCursorSize = localStorage.getItem('cs_cursor') || '24';
+        
+        const menu = document.getElementById('mainMenu');
+        const dialog = document.getElementById('optionsDialog');
+        const resSelect = document.getElementById('resSelect');
+        const themeSelect = document.getElementById('themeSelect');
+        const cursorSlider = document.getElementById('cursorSizeSlider');
+
+        function openSettings() {
+            dialog.showModal();
+            if (cursorImg.showPopover) { try { cursorImg.hidePopover(); } catch(e) {} cursorImg.showPopover(); }
+        }
+
+        function applyVisuals(res, theme, cursor) {
+            menu.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+            menu.classList.add(res);
+            document.body.className = theme;
+            cursorImg.style.width = cursor + 'px';
+        }
+
+        function init() {
+            applyVisuals(savedRes, savedTheme, savedCursorSize);
+            resSelect.value = savedRes;
+            themeSelect.value = savedTheme;
+            cursorSlider.value = savedCursorSize;
+            if (cursorImg.showPopover) cursorImg.showPopover();
+        }
+
+        function applySettings() {
+            savedRes = resSelect.value; savedTheme = themeSelect.value; savedCursorSize = cursorSlider.value;
+            localStorage.setItem('cs_res', savedRes); localStorage.setItem('cs_theme', savedTheme); localStorage.setItem('cs_cursor', savedCursorSize);
+            applyVisuals(savedRes, savedTheme, savedCursorSize);
+        }
+
+        function closeDialog() {
+            resSelect.value = savedRes; themeSelect.value = savedTheme; cursorSlider.value = savedCursorSize;
+            dialog.close();
+        }
+
+        function applyAndClose() { applySettings(); dialog.close(); }
+
+        const audioEl = document.getElementById('testAudio');
+        const soundTestBtn = document.getElementById('soundTestBtn');
+        const volSlider = document.getElementById('volumeSlider');
+        const vBars = document.querySelectorAll('.v-bar');
+        const songs = ["song.mp3", "song2.mp3", "song3.mp3", "song4.mp3", "song5.mp3"];
+        let visInterval = null;
+
+        volSlider.addEventListener('input', (e) => { audioEl.volume = e.target.value / 100; });
+
+        function toggleSoundTest() {
+            if (audioEl.paused) {
+                const randomSong = songs[Math.floor(Math.random() * songs.length)];
+                audioEl.src = randomSong;
+                audioEl.volume = volSlider.value / 100;
+                audioEl.play();
+                soundTestBtn.innerText = 'Stop Sound Test';
+                startVisualizer();
+            } else {
+                stopSoundTest();
+            }
+        }
+
+        function stopSoundTest() {
+            audioEl.pause(); audioEl.currentTime = 0;
+            soundTestBtn.innerText = 'Start Sound Test';
+            clearInterval(visInterval);
+            vBars.forEach(bar => bar.className = 'v-bar');
+        }
+
+        function startVisualizer() {
+            clearInterval(visInterval);
+            visInterval = setInterval(() => {
+                const volumeFactor = volSlider.value / 100;
+                const level = (Math.random() * 0.8 + 0.2) * volumeFactor;
+                const activeCount = Math.floor(level * vBars.length);
+                vBars.forEach((bar, i) => {
+                    bar.className = 'v-bar';
+                    if (i < activeCount) {
+                        if (i < 11) bar.classList.add('active-g');
+                        else if (i < 16) bar.classList.add('active-y');
+                        else bar.classList.add('active-r');
+                    }
+                });
+            }, 80);
+        }
+
+        function copyToClipboard(el) {
+            el.select();
+            navigator.clipboard.writeText(el.value).then(() => {
+                const toast = document.getElementById("toast");
+                toast.className = "show";
+                setTimeout(() => toast.className = toast.className.replace("show", ""), 2000);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
