@@ -52,10 +52,11 @@
 
         a.cs-btn, button.cs-btn { display: flex; align-items: center; justify-content: flex-start; text-decoration: none; padding: 0 12px; height: 32px; margin-bottom: 8px; color: var(--btn-text); font-family: 'Pixelify Sans', sans-serif; font-size: 14px; font-weight: 500; box-sizing: border-box; }
         .btn-icon { width: 16px; height: 16px; margin-right: 8px; image-rendering: pixelated; flex-shrink: 0; }
-        .steam-group { display: flex; flex-wrap: nowrap; gap: 5px; margin-bottom: 8px; width: 100%; }
-        .steam-group a.cs-btn { margin-bottom: 0; }
-        .steam-link { flex-grow: 1; white-space: nowrap; overflow: hidden; }
-        .trade-link { flex-shrink: 0; width: 70px; padding: 0 !important; justify-content: center !important; }
+        
+        .link-group { display: flex; flex-wrap: nowrap; gap: 5px; margin-bottom: 8px; width: 100%; }
+        .link-group a.cs-btn, .link-group button.cs-btn { margin-bottom: 0; }
+        .link-main { flex-grow: 1; white-space: nowrap; overflow: hidden; }
+        .link-sub { flex-shrink: 0; width: 60px; padding: 0 !important; justify-content: center !important; }
 
         .wallet-label { color: var(--text-main); font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; font-weight: 600; letter-spacing: 1px; }
         .wallet-icon { width: 14px; height: 14px; margin-right: 6px; image-rendering: pixelated; }
@@ -70,35 +71,16 @@
 
         .address-corner { position: absolute; bottom: 15px; left: 15px; color: var(--text-dim); font-size: 13px; text-transform: uppercase; display: flex; align-items: center; font-weight: 600; letter-spacing: 1px; }
         
-        /* --- ИСПРАВЛЕНИЕ КЛИКБОКСОВ --- */
+        .settings-trigger { position: absolute; top: 20px; right: 20px; z-index: 100; }
+        .settings-trigger button { width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0 !important; font-size: 24px; display: flex; justify-content: center; align-items: center; }
+
+        /* Диалоговые окна теперь тоже поддерживают масштабирование */
+        .cs-dialog { font-family: 'Tahoma', sans-serif; width: 550px; -webkit-font-smoothing: auto; transition: transform 0.3s ease; }
+        #adDialog { width: 650px; } /* Панель с рекламой чуть шире для удобства чтения */
         
-        /* Кнопка шестеренки */
-        .settings-trigger { 
-            position: absolute; top: 20px; right: 20px; z-index: 100; 
-        }
-        .settings-trigger button { 
-            width: 44px !important; 
-            height: 44px !important; 
-            padding: 0 !important; 
-            margin: 0 !important;
-            font-size: 24px; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-        }
+        .cs-dialog .heading .close { position: relative; }
+        .cs-dialog .heading .close::after { content: ''; position: absolute; top: -15px; left: -15px; right: -15px; bottom: -15px; }
 
-        /* Кнопка крестика */
-        .cs-dialog .heading .close {
-            position: relative;
-        }
-        .cs-dialog .heading .close::after {
-            content: '';
-            position: absolute;
-            /* Расширяем невидимую зону клика на 15px во все стороны */
-            top: -15px; left: -15px; right: -15px; bottom: -15px;
-        }
-
-        .cs-dialog { font-family: 'Tahoma', sans-serif; width: 550px; -webkit-font-smoothing: auto; }
         .cs-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
         
         #toast { visibility: hidden; min-width: 200px; background-color: var(--highlight); color: var(--btn-text); text-align: center; padding: 10px; position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 1000; opacity: 0; transition: 0.3s; border: 2px solid var(--text-main); font-family: 'Pixelify Sans', sans-serif; font-size: 16px; }
@@ -138,6 +120,47 @@
     <div class="settings-trigger">
         <button class="cs-btn" onclick="openSettings()">⚙</button>
     </div>
+
+    <dialog class="cs-dialog" id="adDialog">
+        <form method="dialog">
+            <div class="heading">
+                <div class="wrapper">
+                    <img src="tg.png" style="width: 14px; height: 14px; margin-right: 6px; image-rendering: pixelated;">
+                    <p class="text">Advertising Rules</p>
+                </div>
+                <button class="cs-btn close" type="button" onclick="closeAdModal()"></button>
+            </div>
+            
+            <div class="content" style="padding: 15px; max-height: 400px; overflow-y: auto; font-family: Tahoma, sans-serif; font-size: 12px; line-height: 1.5; color: var(--btn-text);">
+                <h3 style="margin-top: 0; color: var(--text-main);">1. Стоимость и порядок расчетов</h3>
+                <p style="margin-top: 5px; margin-bottom: 5px;">1.1. Базовая стоимость размещения одной рекламной публикации составляет 10 EUR.</p>
+                <p style="margin-bottom: 5px;">1.2. Администрация оставляет за собой право применять повышающие коэффициенты и устанавливать индивидуальную стоимость для проектов, связанных с гемблингом (казино), беттингом (ставки на спорт) и лутбоксами (кейсы).</p>
+                <p style="margin-bottom: 0;">1.3. Размещение осуществляется на условиях 100% предоплаты. Оплата принимается на банковскую карту или на криптовалютный кошелек в сети TRC20 по реквизитам, указанным на сайте.</p>
+
+                <h3 style="margin-top: 15px; color: var(--text-main);">2. Формат размещения</h3>
+                <p style="margin-top: 5px; margin-bottom: 0;">2.1. Администрация гарантирует удержание рекламной публикации в топе ленты (без перекрытия иными публикациями канала) в течение 60 (шестидесяти) минут с момента ее фактического размещения.</p>
+
+                <h3 style="margin-top: 15px; color: var(--text-main);">3. Политика ограничений и отказа в предоставлении услуг</h3>
+                <p style="margin-top: 5px; margin-bottom: 5px;">3.1. Территориальные и санкционные ограничения. Услуги не оказываются физическим и юридическим лицам, являющимся резидентами Российской Федерации (РФ) и Республики Беларусь (РБ). Также к размещению не допускаются бренды, сервисы и продукты, аффилированные с указанными государствами.</p>
+                <p style="margin-bottom: 5px;">3.2. Администрация оставляет за собой право отказать в размещении рекламы на этапе согласования в следующих случаях:</p>
+                <ul style="padding-left: 20px; margin-top: 0; margin-bottom: 0;">
+                    <li style="margin-bottom: 3px;">Выявление фактов или обоснованных подозрений в причастности рекламируемого лица/бренда к мошенническим действиям.</li>
+                    <li style="margin-bottom: 3px;">Отсутствие в открытых источниках достоверной и исчерпывающей информации о рекламодателе, продукте или услуге (анонимные проекты).</li>
+                    <li style="margin-bottom: 3px;">Наличие у рекламируемого бренда репутации (в том числе политической), противоречащей внутренним убеждениям Администрации ресурса.</li>
+                    <li>Несоответствие рекламируемого ресурса стандартам качества (например, низкое качество контента, спам или плагиат в новостных Telegram-каналах).</li>
+                </ul>
+
+                <h3 style="margin-top: 15px; color: var(--text-main);">4. Политика возврата средств</h3>
+                <p style="margin-top: 5px; margin-bottom: 5px;">4.1. Рекламодатель имеет право в одностороннем порядке отказаться от услуги и запросить возврат денежных средств строго до момента фактической публикации рекламного материала.</p>
+                <p style="margin-bottom: 5px;">4.2. С момента публикации материала в Telegram-канале услуга считается оказанной в полном объеме. Возврат денежных средств после публикации не производится ни при каких обстоятельствах.</p>
+                <p style="margin-bottom: 0;">4.3. Администрация сохраняет за собой право в любой момент (до публикации) в одностороннем порядке отказаться от сотрудничества с Рекламодателем без объяснения причин. В таком случае Администрация обязуется произвести полный возврат средств, полученных от Рекламодателя.</p>
+            </div>
+
+            <menu class="footer-btns">
+                <button type="button" class="cs-btn" onclick="closeAdModal()" style="width: 100%; justify-content: center;">OK</button>
+            </menu>
+        </form>
+    </dialog>
 
     <dialog class="cs-dialog" id="optionsDialog">
         <form method="dialog" id="optionsForm">
@@ -268,19 +291,27 @@
         </div>
         
         <div class="link-wrapper">
-            <a href="https://t.me/Bogodelnya_MmXa" target="_blank" class="cs-btn"><img src="tg.png" class="btn-icon">Telegram Channel</a>
-            <a href="https://t.me/MmX_A" target="_blank" class="cs-btn"><img src="tg.png" class="btn-icon">Personal Telegram</a>
-            <div class="steam-group">
-                <a href="https://steamcommunity.com/profiles/76561198839889436" target="_blank" class="cs-btn steam-link"><img src="Steam.png" class="btn-icon">Steam Account</a>
-                <a href="https://steamcommunity.com/tradeoffer/new/?partner=879623708&token=GtBTd6b0" target="_blank" class="cs-btn trade-link">Trade</a>
+            <div class="link-group">
+                <a href="https://t.me/Bogodelnya_MmXa" target="_blank" class="cs-btn link-main"><img src="tg.png" class="btn-icon">Telegram Channel</a>
+                <button type="button" class="cs-btn link-sub" onclick="openAdModal()">Ads</button>
             </div>
+            
+            <a href="https://t.me/MmX_A" target="_blank" class="cs-btn"><img src="tg.png" class="btn-icon">Personal Telegram</a>
+            
+            <div class="link-group">
+                <a href="https://steamcommunity.com/profiles/76561198839889436" target="_blank" class="cs-btn link-main"><img src="Steam.png" class="btn-icon">Steam Account</a>
+                <a href="https://steamcommunity.com/tradeoffer/new/?partner=879623708&token=GtBTd6b0" target="_blank" class="cs-btn link-sub">Trade</a>
+            </div>
+            
             <a href="https://settings.gg/markeloff2010/cs2" target="_blank" class="cs-btn"><img src="cross.png" class="btn-icon">CS2 Settings</a>
             <a href="https://www.reddit.com/user/MmX_A_/" target="_blank" class="cs-btn"><img src="reddit.png" class="btn-icon">Reddit</a>
             <a href="https://x.com/MmX_A_" target="_blank" class="cs-btn"><img src="twitter.png" class="btn-icon">Twitter</a>
             <a href="https://www.twitch.tv/mmx_a_" target="_blank" class="cs-btn"><img src="twitch.png" class="btn-icon">Twitch</a>
+            
+            <button type="button" class="cs-btn" style="width: 100%;" onclick="copyText('v.vasiik45@gmail.com')"><img src="gmail.png" class="btn-icon">Gmail</button>
         </div>
 
-        <details class="cs-fieldset pc-specs-dropdown">
+        <details class="cs-fieldset pc-specs-dropdown" style="margin-top: 8px;">
             <summary>[+] PC Specifications</summary>
             <ul class="pc-specs-list">
                 <li><span>MB</span> <span>BIOSTAR Group B560MX-E PRO</span></li>
@@ -343,6 +374,7 @@
         
         const menu = document.getElementById('mainMenu');
         const dialog = document.getElementById('optionsDialog');
+        const adDialog = document.getElementById('adDialog');
         const resSelect = document.getElementById('resSelect');
         const themeSelect = document.getElementById('themeSelect');
         const cursorSlider = document.getElementById('cursorSizeSlider');
@@ -352,9 +384,33 @@
             if (cursorImg.showPopover) { try { cursorImg.hidePopover(); } catch(e) {} cursorImg.showPopover(); }
         }
 
+        function openAdModal() {
+            adDialog.showModal();
+            if (cursorImg.showPopover) { try { cursorImg.hidePopover(); } catch(e) {} cursorImg.showPopover(); }
+        }
+
+        function closeAdModal() {
+            adDialog.close();
+            restoreCursor();
+        }
+
+        adDialog.addEventListener('cancel', (e) => { e.preventDefault(); closeAdModal(); });
+
+        function restoreCursor() {
+            if (!cursorImg.showPopover) { document.body.appendChild(cursorImg); }
+        }
+
         function applyVisuals(res, theme, cursor) {
+            // Масштабируем всё интерфейсное окружение вместе с главным меню
             menu.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
             menu.classList.add(res);
+            
+            dialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+            dialog.classList.add(res);
+            
+            adDialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+            adDialog.classList.add(res);
+
             document.body.className = theme;
             cursorImg.style.width = cursor + 'px';
         }
@@ -376,9 +432,10 @@
         function closeDialog() {
             resSelect.value = savedRes; themeSelect.value = savedTheme; cursorSlider.value = savedCursorSize;
             dialog.close();
+            restoreCursor();
         }
 
-        function applyAndClose() { applySettings(); dialog.close(); }
+        function applyAndClose() { applySettings(); dialog.close(); restoreCursor(); }
 
         const audioEl = document.getElementById('testAudio');
         const soundTestBtn = document.getElementById('soundTestBtn');
@@ -428,11 +485,17 @@
 
         function copyToClipboard(el) {
             el.select();
-            navigator.clipboard.writeText(el.value).then(() => {
-                const toast = document.getElementById("toast");
-                toast.className = "show";
-                setTimeout(() => toast.className = toast.className.replace("show", ""), 2000);
-            });
+            navigator.clipboard.writeText(el.value).then(() => { showToast(); });
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => { showToast(); });
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(() => toast.className = toast.className.replace("show", ""), 2000);
         }
 
         init();
