@@ -35,7 +35,7 @@
 
         body { background-color: var(--bg-color); background-image: radial-gradient(circle, var(--bg-dots) 1px, transparent 1px); background-size: 20px 20px; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Pixelify Sans', sans-serif; -webkit-font-smoothing: none; overflow: hidden; transition: background-color 0.3s; }
 
-        .main-menu { width: 360px; padding: 20px; transition: transform 0.3s ease; max-height: 95vh; overflow-y: auto; }
+        .main-menu { width: 360px; padding: 20px; transition: transform 0.3s ease; max-height: 95vh; overflow-y: auto; box-sizing: border-box; }
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: var(--bg-color); }
         ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -74,9 +74,8 @@
         .settings-trigger { position: absolute; top: 20px; right: 20px; z-index: 100; }
         .settings-trigger button { width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0 !important; font-size: 24px; display: flex; justify-content: center; align-items: center; }
 
-        /* Диалоговые окна теперь тоже поддерживают масштабирование */
-        .cs-dialog { font-family: 'Tahoma', sans-serif; width: 550px; -webkit-font-smoothing: auto; transition: transform 0.3s ease; }
-        #adDialog { width: 650px; } /* Панель с рекламой чуть шире для удобства чтения */
+        .cs-dialog { font-family: 'Tahoma', sans-serif; width: 550px; -webkit-font-smoothing: auto; transition: transform 0.3s ease; box-sizing: border-box; }
+        #adDialog { width: 650px; }
         
         .cs-dialog .heading .close { position: relative; }
         .cs-dialog .heading .close::after { content: ''; position: absolute; top: -15px; left: -15px; right: -15px; bottom: -15px; }
@@ -101,6 +100,46 @@
         .cs-visualizer .v-bar.active-g { background: #6cc116; box-shadow: 0 0 2px #6cc116; }
         .cs-visualizer .v-bar.active-y { background: #d6ca11; box-shadow: 0 0 2px #d6ca11; }
         .cs-visualizer .v-bar.active-r { background: #d62411; box-shadow: 0 0 2px #d62411; }
+
+        /* --- АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ --- */
+        @media (max-width: 768px) {
+            /* Отключаем принудительное масштабирование и делаем элементы резиновыми */
+            .main-menu, .cs-dialog, #adDialog {
+                transform: none !important;
+                width: 95% !important;
+                max-width: 400px;
+            }
+            
+            #adDialog {
+                max-width: 95%; /* Даем правилам чуть больше места на телефонах */
+            }
+
+            .settings-trigger {
+                top: 10px;
+                right: 10px;
+            }
+
+            .address-corner {
+                bottom: 10px;
+                left: 10px;
+                font-size: 11px;
+            }
+
+            .cs-tabs .label {
+                padding: 4px 8px; /* Уменьшаем отступы табов, чтобы они влезли в один ряд */
+                font-size: 12px;
+            }
+            
+            .content {
+                padding: 10px !important;
+            }
+        }
+
+        /* Для устройств с сенсорным экраном (телефоны/планшеты) полностью отключаем кастомный курсор */
+        @media (pointer: coarse) {
+            * { cursor: auto !important; }
+            #customCursor { display: none !important; }
+        }
     </style>
 </head>
 <body class="theme-blue">
@@ -131,7 +170,7 @@
                 <button class="cs-btn close" type="button" onclick="closeAdModal()"></button>
             </div>
             
-            <div class="content" style="padding: 15px; max-height: 400px; overflow-y: auto; font-family: Tahoma, sans-serif; font-size: 12px; line-height: 1.5; color: var(--btn-text);">
+            <div class="content" style="padding: 15px; max-height: 60vh; overflow-y: auto; font-family: Tahoma, sans-serif; font-size: 12px; line-height: 1.5; color: var(--btn-text);">
                 <h3 style="margin-top: 0; color: var(--text-main);">1. Стоимость и порядок расчетов</h3>
                 <p style="margin-top: 5px; margin-bottom: 5px;">1.1. Базовая стоимость размещения одной рекламной публикации составляет 10 EUR.</p>
                 <p style="margin-bottom: 5px;">1.2. Администрация оставляет за собой право применять повышающие коэффициенты и устанавливать индивидуальную стоимость для проектов, связанных с гемблингом (казино), беттингом (ставки на спорт) и лутбоксами (кейсы).</p>
@@ -401,15 +440,17 @@
         }
 
         function applyVisuals(res, theme, cursor) {
-            // Масштабируем всё интерфейсное окружение вместе с главным меню
-            menu.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
-            menu.classList.add(res);
-            
-            dialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
-            dialog.classList.add(res);
-            
-            adDialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
-            adDialog.classList.add(res);
+            // Если экран больше телефона, применяем масштабирование
+            if (window.innerWidth > 768) {
+                menu.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+                menu.classList.add(res);
+                
+                dialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+                dialog.classList.add(res);
+                
+                adDialog.classList.remove('res-640', 'res-800', 'res-1024', 'res-1152', 'res-1280');
+                adDialog.classList.add(res);
+            }
 
             document.body.className = theme;
             cursorImg.style.width = cursor + 'px';
@@ -420,7 +461,7 @@
             resSelect.value = savedRes;
             themeSelect.value = savedTheme;
             cursorSlider.value = savedCursorSize;
-            if (cursorImg.showPopover) cursorImg.showPopover();
+            if (cursorImg.showPopover && window.innerWidth > 768) cursorImg.showPopover();
         }
 
         function applySettings() {
@@ -499,6 +540,11 @@
         }
 
         init();
+        
+        // Слушаем изменение размера окна для корректного масштабирования при повороте телефона
+        window.addEventListener('resize', () => {
+            applyVisuals(savedRes, savedTheme, savedCursorSize);
+        });
     </script>
 </body>
 </html>
